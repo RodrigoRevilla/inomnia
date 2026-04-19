@@ -87,12 +87,17 @@ type FormState = 'idle' | 'loading' | 'success' | 'error';
           <div>
             <label class="block text-xs tracking-widest uppercase mb-2"
                    style="color:rgba(255,255,255,0.4)">Servicio de interés *</label>
-            <select formControlName="servicio" class="input-field cursor-pointer">
-              <option value="" disabled>Selecciona un servicio</option>
-              <option value="prevencion">Prevención fiscal y administrativa</option>
-              <option value="litigio">Conflicto y Litigio</option>
-              <option value="planificacion">Planificación estratégica</option>
-            </select>
+<select formControlName="servicio" class="input-field cursor-pointer">
+  <option value="" disabled>Selecciona un servicio</option>
+  <option value="defensa_fiscal">Defensa &amp; Estrategia Fiscal</option>
+  <option value="delitos_fiscales">Delitos en Materia Fiscal</option>
+  <option value="estructuracion">Estructuración &amp; Reestructura Corporativa</option>
+  <option value="seguridad_social">Seguridad Social, Patronal &amp; Compliance Laboral</option>
+  <option value="litigio_administrativo">Litigio Administrativo &amp; Amparo</option>
+  <option value="blindaje_patrimonial">Protección &amp; Blindaje Patrimonial</option>
+  <option value="litigio_civil">Litigio Civil, Mercantil &amp; Derecho Inmobiliario Fiscal</option>
+  <option value="familia_patrimonio">Familia &amp; Patrimonio de Alto Perfil</option>
+</select>
             <p *ngIf="touched('servicio') && form.get('servicio')?.invalid"
                class="text-xs mt-1" style="color:rgba(239,68,68,0.7)">Selecciona un servicio</p>
           </div>
@@ -149,22 +154,22 @@ type FormState = 'idle' | 'loading' | 'success' | 'error';
   `,
 })
 export class AgendarComponent {
-  private fb        = inject(FormBuilder);
-  private citasSvc  = inject(CitasService);
+  private fb = inject(FormBuilder);
+  private citasSvc = inject(CitasService);
 
-  estado   = signal<FormState>('idle');
-  citaId   = signal('');
+  estado = signal<FormState>('idle');
+  citaId = signal('');
   errorMsg = signal('');
 
   minFecha = new Date(Date.now() + 3600_000).toISOString().slice(0, 16);
 
   form = this.fb.group({
-    nombre:   ['', Validators.required],
-    email:    ['', [Validators.required, Validators.email]],
+    nombre: ['', Validators.required],
+    email: ['', [Validators.required, Validators.email]],
     telefono: [''],
     servicio: ['', Validators.required],
-    fecha:    ['', Validators.required],
-    mensaje:  [''],
+    fecha: ['', Validators.required],
+    mensaje: [''],
   });
 
   touched(field: string): boolean {
@@ -179,12 +184,12 @@ export class AgendarComponent {
     const v = this.form.value;
 
     this.citasSvc.agendar({
-      nombre:   v.nombre!,
-      email:    v.email!,
+      nombre: v.nombre!,
+      email: v.email!,
       telefono: v.telefono ?? '',
       servicio: v.servicio as any,
-      mensaje:  v.mensaje ?? '',
-      fecha:    v.fecha!,
+      mensaje: v.mensaje ?? '',
+      fecha: v.fecha!,
     }).subscribe({
       next: res => { this.citaId.set(res.ID); this.estado.set('success'); },
       error: err => {

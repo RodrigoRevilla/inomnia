@@ -2,6 +2,13 @@ package main
 
 import (
 	"fmt"
+	"inomnia-backend/internal/application/commands"
+	"inomnia-backend/internal/application/queries"
+	infraAuth "inomnia-backend/internal/infrastructure/auth"
+	"inomnia-backend/internal/infrastructure/db"
+	"inomnia-backend/internal/infrastructure/email"
+	"inomnia-backend/internal/infrastructure/http/handlers"
+	authMiddleware "inomnia-backend/internal/infrastructure/http/middleware"
 	"log"
 	"net/http"
 	"os"
@@ -9,14 +16,14 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/go-chi/cors"
-
-	"inomnia-backend/internal/application/commands"
-	"inomnia-backend/internal/application/queries"
-	"inomnia-backend/internal/infrastructure/db"
-	"inomnia-backend/internal/infrastructure/http/handlers"
+	"github.com/joho/godotenv"
 )
 
 func main() {
+	if err := godotenv.Load(); err != nil {
+		log.Println("Sin archivo .env, usando variables de entorno del sistema")
+	}
+
 	dbPath := os.Getenv("DB_PATH")
 	if dbPath == "" {
 		dbPath = "inomnia.db"
@@ -31,12 +38,16 @@ func main() {
 		log.Fatalf("error abriendo DB: %v", err)
 	}
 
+	jwtSvc := infraAuth.NewJWTService()
+	emailSvc := email.NewEmailService()
+
 	citasH := handlers.NewCitasHandler(
-		commands.NewAgendarCitaHandler(repo),
+		commands.NewAgendarCitaHandler(repo, emailSvc),
 		commands.NewCambiarEstadoHandler(repo),
 		queries.NewListarCitasHandler(repo),
 		queries.NewObtenerCitaHandler(repo),
 	)
+	authH := handlers.NewAuthHandler(jwtSvc)
 
 	r := chi.NewRouter()
 	r.Use(middleware.Logger)
@@ -47,11 +58,15 @@ func main() {
 		AllowedHeaders: []string{"Content-Type", "Authorization"},
 	}))
 
-	r.Route("/api/citas", func(r chi.Router) {
-		r.Post("/", citasH.Agendar)
-		r.Get("/", citasH.Listar)
-		r.Get("/{id}", citasH.Obtener)
-		r.Patch("/{id}/estado", citasH.CambiarEstado)
+	r.Post("/api/auth/login", authH.Login)
+	r.Post("/api/auth/cambiar-password", authH.CambiarPassword)
+	r.Post("/api/citas", citasH.Agendar)
+
+	r.Group(func(r chi.Router) {
+		r.Use(authMiddleware.RequireAuth(jwtSvc))
+		r.Get("/api/citas", citasH.Listar)
+		r.Get("/api/citas/{id}", citasH.Obtener)
+		r.Patch("/api/citas/{id}/estado", citasH.CambiarEstado)
 	})
 
 	r.Get("/health", func(w http.ResponseWriter, r *http.Request) {

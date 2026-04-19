@@ -18,16 +18,26 @@ const (
 	ServicioPlanificacion Servicio = "planificacion"
 )
 
+type Modalidad string
+
+const (
+	ModalidadPresencial Modalidad = "presencial"
+	ModalidadZoom       Modalidad = "zoom"
+	ModalidadMeet       Modalidad = "meet"
+)
+
 type Cita struct {
-	ID        string
-	Nombre    string
-	Email     string
-	Telefono  string
-	Servicio  Servicio
-	Mensaje   string
-	FechaHora time.Time
-	Estado    EstadoCita
-	CreadaEn  time.Time
+	ID             string
+	Nombre         string
+	Email          string
+	Telefono       string
+	Servicio       Servicio
+	Modalidad      Modalidad
+	Mensaje        string
+	FechaHora      time.Time
+	FueraDeHorario bool
+	Estado         EstadoCita
+	CreadaEn       time.Time
 }
 
 type Repository interface {

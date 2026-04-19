@@ -10,8 +10,6 @@ import { FooterComponent } from '../../shared/components/footer.component';
   imports: [RouterLink, CommonModule, NavbarComponent, FooterComponent],
   template: `
     <app-navbar />
-
-    <!-- HERO -->
     <section class="relative min-h-screen flex items-center justify-center overflow-hidden pattern-overlay">
       <div class="absolute inset-0" style="background: linear-gradient(135deg, #1a0f1e 0%, #2d1830 50%, #1a0f1e 100%)"></div>
       <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] rounded-full pointer-events-none"
@@ -138,7 +136,6 @@ import { FooterComponent } from '../../shared/components/footer.component';
       </div>
     </section>
 
-    <!-- EQUIPO -->
     <section id="equipo" class="py-28 px-6" style="background-color:#2d1830">
       <div class="max-w-7xl mx-auto">
         <div class="text-center mb-16">
@@ -146,7 +143,7 @@ import { FooterComponent } from '../../shared/components/footer.component';
           <h2 class="section-title">Nuestro <span class="text-brand-gold" style="font-style:italic">equipo</span></h2>
           <div class="gold-line"></div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 max-w-2xl mx-auto">
           <div *ngFor="let a of equipo" class="text-center">
             <div class="w-32 h-32 rounded-full flex items-center justify-center mx-auto mb-6"
                  style="background-color:#4A2A4D;border:2px solid rgba(201,168,76,0.3)">
@@ -192,30 +189,48 @@ import { FooterComponent } from '../../shared/components/footer.component';
           <h2 class="section-title mb-6">Contacto</h2>
           <div class="w-16 mb-8" style="height:2px;background-color:#C9A84C"></div>
           <ul class="space-y-6">
-            <li class="flex items-start gap-4">
-              <span class="text-brand-gold text-lg mt-0.5">✦</span>
-              <div>
-                <p class="text-xs tracking-widest uppercase mb-1" style="color:rgba(255,255,255,0.3)">Ubicación</p>
-                <p style="color:rgba(255,255,255,0.7)">Oaxaca de Juárez, Oaxaca, México</p>
-              </div>
-            </li>
-            <li class="flex items-start gap-4">
-              <span class="text-brand-gold text-lg mt-0.5">✦</span>
-              <div>
-                <p class="text-xs tracking-widest uppercase mb-1" style="color:rgba(255,255,255,0.3)">Correo</p>
-                <a href="mailto:contacto@inomnia.mx"
-                   class="hover:text-brand-gold transition-colors"
-                   style="color:rgba(255,255,255,0.7)">contacto&#64;inomnia.mx</a>
-              </div>
-            </li>
-            <li class="flex items-start gap-4">
-              <span class="text-brand-gold text-lg mt-0.5">✦</span>
-              <div>
-                <p class="text-xs tracking-widest uppercase mb-1" style="color:rgba(255,255,255,0.3)">Horario</p>
-                <p style="color:rgba(255,255,255,0.7)">Lun – Vie: 9:00 – 18:00</p>
-              </div>
-            </li>
-          </ul>
+  <li class="flex items-start gap-4">
+    <span class="text-white text-lg mt-0.5" style="opacity:0.5">✦</span>
+    <div>
+      <p class="text-xs tracking-widest uppercase mb-1" style="color:rgba(255,255,255,0.3)">Ubicación</p>
+      <p style="color:rgba(255,255,255,0.7)">Dalias 300, Reforma, 68050 Oaxaca de Juárez, Oax.</p>
+    </div>
+  </li>
+  <li class="flex items-start gap-4">
+    <span class="text-white text-lg mt-0.5" style="opacity:0.5">✦</span>
+    <div>
+      <p class="text-xs tracking-widest uppercase mb-1" style="color:rgba(255,255,255,0.3)">Correo</p>
+      <a href="mailto:despacho.paratus@gmail.com"
+         class="transition-colors hover:text-white"
+         style="color:rgba(255,255,255,0.7)">despacho.paratus&#64;gmail.com</a>
+    </div>
+  </li>
+  <li class="flex items-start gap-4">
+    <span class="text-white text-lg mt-0.5" style="opacity:0.5">✦</span>
+    <div>
+      <p class="text-xs tracking-widest uppercase mb-1" style="color:rgba(255,255,255,0.3)">Teléfonos</p>
+      <p style="color:rgba(255,255,255,0.7)">+52 81 3867 4346</p>
+      <p style="color:rgba(255,255,255,0.7)">951 112 77 49</p>
+    </div>
+  </li>
+  <li class="flex items-start gap-4">
+    <span class="text-white text-lg mt-0.5" style="opacity:0.5">✦</span>
+    <div>
+      <p class="text-xs tracking-widest uppercase mb-1" style="color:rgba(255,255,255,0.3)">Instagram</p>
+      <a href="https://instagram.com/inomniaparatusdespacho"
+         target="_blank"
+         class="transition-colors hover:text-white"
+         style="color:rgba(255,255,255,0.7)">&#64;inomniaparatusdespacho</a>
+    </div>
+  </li>
+  <li class="flex items-start gap-4">
+    <span class="text-white text-lg mt-0.5" style="opacity:0.5">✦</span>
+    <div>
+      <p class="text-xs tracking-widest uppercase mb-1" style="color:rgba(255,255,255,0.3)">Horario</p>
+      <p style="color:rgba(255,255,255,0.7)">Lun – Vie: 9:00 – 18:00</p>
+    </div>
+  </li>
+</ul>
         </div>
         <div class="flex flex-col justify-center">
           <p class="text-sm leading-relaxed mb-6" style="color:rgba(255,255,255,0.4)">
@@ -253,16 +268,24 @@ export class HomeComponent implements AfterViewInit {
   ];
 
   valores = [
-    { icono: '⚖', titulo: 'Pasión y empatía',         desc: 'Compromiso genuino para entender y resolver las necesidades únicas de cada cliente.' },
-    { icono: '◈', titulo: 'Innovación tecnológica',    desc: 'Herramientas digitales y análisis avanzados para garantizar soluciones legales modernas.' },
+    { icono: '⚖', titulo: 'Pasión y empatía', desc: 'Compromiso genuino para entender y resolver las necesidades únicas de cada cliente.' },
+    { icono: '◈', titulo: 'Innovación tecnológica', desc: 'Herramientas digitales y análisis avanzados para garantizar soluciones legales modernas.' },
     { icono: '◆', titulo: 'Confianza y profesionalismo', desc: 'Relaciones sólidas basadas en transparencia, ética y cumplimiento.' },
-    { icono: '⊕', titulo: 'Enfoque local',             desc: 'Conocemos las particularidades legales de Oaxaca y la federación.' },
+    { icono: '⊕', titulo: 'Enfoque local', desc: 'Conocemos las particularidades legales de Oaxaca y la federación.' },
   ];
-
   equipo = [
-    { iniciales: 'AB', nombre: 'Lic. Ana Bernal',      cargo: 'Socia Fundadora',       especialidad: 'Derecho fiscal y planeación tributaria estratégica.' },
-    { iniciales: 'CR', nombre: 'Lic. Carlos Ruiz',     cargo: 'Litigante Senior',      especialidad: 'Conflictos fiscales y representación ante el SAT.' },
-    { iniciales: 'MV', nombre: 'Lic. Mónica Velasco',  cargo: 'Derecho Administrativo', especialidad: 'Cumplimiento normativo y trámites ante dependencias federales.' },
+    {
+      iniciales: 'AG',
+      nombre: 'L.D. Alexis Gonzáles Martínez',
+      cargo: 'Socio Fundador',
+      especialidad: 'Derecho fiscal y planeación tributaria estratégica.',
+    },
+    {
+      iniciales: 'EL',
+      nombre: 'L.D. Emanuel Lascarez Gutiérrez',
+      cargo: 'Socio Fundador',
+      especialidad: 'Conflictos fiscales y representación ante autoridades.',
+    },
   ];
 
   ngAfterViewInit() {

@@ -5,8 +5,9 @@ import (
 	"fmt"
 	"time"
 
-	_ "modernc.org/sqlite"
 	"inomnia-backend/internal/domain/citas"
+
+	_ "modernc.org/sqlite"
 )
 
 type SQLiteCitasRepo struct {
@@ -28,28 +29,42 @@ func NewSQLiteCitasRepo(dbPath string) (*SQLiteCitasRepo, error) {
 func (r *SQLiteCitasRepo) migrate() error {
 	_, err := r.db.Exec(`
 		CREATE TABLE IF NOT EXISTS citas (
-			id         TEXT PRIMARY KEY,
-			nombre     TEXT NOT NULL,
-			email      TEXT NOT NULL,
-			telefono   TEXT,
-			servicio   TEXT,
-			mensaje    TEXT,
-			fecha_hora TEXT NOT NULL,
-			estado     TEXT NOT NULL DEFAULT 'pendiente',
-			creada_en  TEXT NOT NULL
+			id               TEXT PRIMARY KEY,
+			nombre           TEXT NOT NULL,
+			email            TEXT NOT NULL,
+			telefono         TEXT,
+			servicio         TEXT,
+			modalidad        TEXT NOT NULL DEFAULT 'presencial',
+			mensaje          TEXT,
+			fecha_hora       TEXT NOT NULL,
+			fuera_de_horario INTEGER NOT NULL DEFAULT 0,
+			estado           TEXT NOT NULL DEFAULT 'pendiente',
+			creada_en        TEXT NOT NULL
 		)
 	`)
-	return err
+	if err != nil {
+		return err
+	}
+
+	r.db.Exec(`ALTER TABLE citas ADD COLUMN modalidad TEXT NOT NULL DEFAULT 'presencial'`)
+	r.db.Exec(`ALTER TABLE citas ADD COLUMN fuera_de_horario INTEGER NOT NULL DEFAULT 0`)
+
+	return nil
 }
 
 func (r *SQLiteCitasRepo) Guardar(c *citas.Cita) error {
+	fueraInt := 0
+	if c.FueraDeHorario {
+		fueraInt = 1
+	}
 	_, err := r.db.Exec(
 		`INSERT INTO citas
-		 (id, nombre, email, telefono, servicio, mensaje, fecha_hora, estado, creada_en)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		 (id, nombre, email, telefono, servicio, modalidad, mensaje, fecha_hora, fuera_de_horario, estado, creada_en)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		c.ID, c.Nombre, c.Email, c.Telefono,
-		string(c.Servicio), c.Mensaje,
+		string(c.Servicio), string(c.Modalidad), c.Mensaje,
 		c.FechaHora.Format(time.RFC3339),
+		fueraInt,
 		string(c.Estado),
 		c.CreadaEn.Format(time.RFC3339),
 	)
@@ -58,8 +73,8 @@ func (r *SQLiteCitasRepo) Guardar(c *citas.Cita) error {
 
 func (r *SQLiteCitasRepo) BuscarPorID(id string) (*citas.Cita, error) {
 	row := r.db.QueryRow(
-		`SELECT id, nombre, email, telefono, servicio, mensaje,
-		        fecha_hora, estado, creada_en
+		`SELECT id, nombre, email, telefono, servicio, modalidad, mensaje,
+		        fecha_hora, fuera_de_horario, estado, creada_en
 		 FROM citas WHERE id = ?`, id,
 	)
 	return scanCita(row)
@@ -67,8 +82,8 @@ func (r *SQLiteCitasRepo) BuscarPorID(id string) (*citas.Cita, error) {
 
 func (r *SQLiteCitasRepo) Listar() ([]*citas.Cita, error) {
 	rows, err := r.db.Query(
-		`SELECT id, nombre, email, telefono, servicio, mensaje,
-		        fecha_hora, estado, creada_en
+		`SELECT id, nombre, email, telefono, servicio, modalidad, mensaje,
+		        fecha_hora, fuera_de_horario, estado, creada_en
 		 FROM citas ORDER BY fecha_hora ASC`,
 	)
 	if err != nil {
@@ -108,20 +123,23 @@ type scanner interface {
 
 func scanCita(s scanner) (*citas.Cita, error) {
 	var c citas.Cita
-	var fechaStr, creadaStr, servicio, estado string
+	var fechaStr, creadaStr, servicio, estado, modalidad string
+	var fueraInt int
 
 	err := s.Scan(
 		&c.ID, &c.Nombre, &c.Email, &c.Telefono,
-		&servicio, &c.Mensaje,
-		&fechaStr, &estado, &creadaStr,
+		&servicio, &modalidad, &c.Mensaje,
+		&fechaStr, &fueraInt, &estado, &creadaStr,
 	)
 	if err != nil {
 		return nil, err
 	}
 
 	c.Servicio = citas.Servicio(servicio)
-	c.Estado   = citas.EstadoCita(estado)
+	c.Modalidad = citas.Modalidad(modalidad)
+	c.Estado = citas.EstadoCita(estado)
+	c.FueraDeHorario = fueraInt == 1
 	c.FechaHora, _ = time.Parse(time.RFC3339, fechaStr)
-	c.CreadaEn, _  = time.Parse(time.RFC3339, creadaStr)
+	c.CreadaEn, _ = time.Parse(time.RFC3339, creadaStr)
 	return &c, nil
 }

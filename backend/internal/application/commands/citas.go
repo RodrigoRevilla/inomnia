@@ -4,30 +4,38 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/google/uuid"
 	"inomnia-backend/internal/domain/citas"
+
+	"github.com/google/uuid"
 )
 
+type EmailSender interface {
+	EnviarConfirmacionCliente(nombre, email, fecha, servicio, modalidad string, fueraDeHorario bool) error
+	EnviarNotificacionDespacho(nombre, email, telefono, fecha, servicio, modalidad, mensaje string, fueraDeHorario bool) error
+}
 
 type AgendarCitaCmd struct {
-	Nombre   string
-	Email    string
-	Telefono string
-	Servicio citas.Servicio
-	Mensaje  string
-	Fecha    string
+	Nombre    string
+	Email     string
+	Telefono  string
+	Servicio  citas.Servicio
+	Modalidad citas.Modalidad
+	Mensaje   string
+	Fecha     string
 }
 
 type AgendarCitaResult struct {
-	ID string
+	ID             string
+	FueraDeHorario bool
 }
 
 type AgendarCitaHandler struct {
-	repo citas.Repository
+	repo  citas.Repository
+	email EmailSender
 }
 
-func NewAgendarCitaHandler(repo citas.Repository) *AgendarCitaHandler {
-	return &AgendarCitaHandler{repo: repo}
+func NewAgendarCitaHandler(repo citas.Repository, email EmailSender) *AgendarCitaHandler {
+	return &AgendarCitaHandler{repo: repo, email: email}
 }
 
 func (h *AgendarCitaHandler) Handle(cmd AgendarCitaCmd) (*AgendarCitaResult, error) {
@@ -35,31 +43,75 @@ func (h *AgendarCitaHandler) Handle(cmd AgendarCitaCmd) (*AgendarCitaResult, err
 		return nil, fmt.Errorf("nombre, email y fecha son requeridos")
 	}
 
-	fechaHora, err := time.ParseInLocation("2006-01-02T15:04", cmd.Fecha, time.UTC)
+	loc, _ := time.LoadLocation("America/Mexico_City")
+	fechaHora, err := time.ParseInLocation("2006-01-02T15:04", cmd.Fecha, loc)
 	if err != nil {
 		return nil, fmt.Errorf("formato de fecha inválido: %w", err)
 	}
 
-	if fechaHora.Before(time.Now()) {
+	ahora := time.Now().In(loc)
+	if fechaHora.Before(ahora) {
 		return nil, fmt.Errorf("la fecha debe ser futura")
 	}
 
+	existentes, err := h.repo.Listar()
+	if err != nil {
+		return nil, fmt.Errorf("error verificando disponibilidad: %w", err)
+	}
+	for _, c := range existentes {
+		if c.Estado == citas.EstadoCancelada {
+			continue
+		}
+		diff := c.FechaHora.Sub(fechaHora)
+		if diff < 0 {
+			diff = -diff
+		}
+		if diff < 30*time.Minute {
+			return nil, fmt.Errorf("ya existe una cita en ese horario, elige otro con al menos 30 minutos de diferencia")
+		}
+	}
+
+	dia := fechaHora.Weekday()
+	hora := fechaHora.Hour()
+	fueraDeHorario := dia == time.Saturday ||
+		dia == time.Sunday ||
+		hora < 9 ||
+		hora >= 17
+
+	modalidad := cmd.Modalidad
+	if modalidad == "" {
+		modalidad = citas.ModalidadPresencial
+	}
+
 	c := &citas.Cita{
-		ID:        uuid.NewString(),
-		Nombre:    cmd.Nombre,
-		Email:     cmd.Email,
-		Telefono:  cmd.Telefono,
-		Servicio:  cmd.Servicio,
-		Mensaje:   cmd.Mensaje,
-		FechaHora: fechaHora,
-		Estado:    citas.EstadoPendiente,
-		CreadaEn:  time.Now(),
+		ID:             uuid.NewString(),
+		Nombre:         cmd.Nombre,
+		Email:          cmd.Email,
+		Telefono:       cmd.Telefono,
+		Servicio:       cmd.Servicio,
+		Modalidad:      modalidad,
+		Mensaje:        cmd.Mensaje,
+		FechaHora:      fechaHora,
+		FueraDeHorario: fueraDeHorario,
+		Estado:         citas.EstadoPendiente,
+		CreadaEn:       ahora,
 	}
 
 	if err := h.repo.Guardar(c); err != nil {
 		return nil, err
 	}
-	return &AgendarCitaResult{ID: c.ID}, nil
+
+	fechaStr := fechaHora.Format("02/01/2006 15:04")
+	go h.email.EnviarConfirmacionCliente(
+		cmd.Nombre, cmd.Email, fechaStr,
+		string(cmd.Servicio), string(modalidad), fueraDeHorario,
+	)
+	go h.email.EnviarNotificacionDespacho(
+		cmd.Nombre, cmd.Email, cmd.Telefono, fechaStr,
+		string(cmd.Servicio), string(modalidad), cmd.Mensaje, fueraDeHorario,
+	)
+
+	return &AgendarCitaResult{ID: c.ID, FueraDeHorario: fueraDeHorario}, nil
 }
 
 type CambiarEstadoCmd struct {

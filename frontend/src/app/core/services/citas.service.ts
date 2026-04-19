@@ -3,33 +3,42 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
-export type Servicio   = 'prevencion' | 'litigio' | 'planificacion';
-export type EstadoCita = 'pendiente'  | 'confirmada' | 'cancelada';
+export type Servicio =
+  | 'defensa_fiscal'
+  | 'delitos_fiscales'
+  | 'estructuracion'
+  | 'seguridad_social'
+  | 'litigio_administrativo'
+  | 'blindaje_patrimonial'
+  | 'litigio_civil'
+  | 'familia_patrimonio';
+  
+export type EstadoCita = 'pendiente' | 'confirmada' | 'cancelada';
 
 export interface Cita {
-  ID:        string;
-  Nombre:    string;
-  Email:     string;
-  Telefono:  string;
-  Servicio:  Servicio;
-  Mensaje:   string;
+  ID: string;
+  Nombre: string;
+  Email: string;
+  Telefono: string;
+  Servicio: Servicio;
+  Mensaje: string;
   FechaHora: string;
-  Estado:    EstadoCita;
-  CreadaEn:  string;
+  Estado: EstadoCita;
+  CreadaEn: string;
 }
 
 export interface AgendarPayload {
-  nombre:   string;
-  email:    string;
+  nombre: string;
+  email: string;
   telefono: string;
   servicio: Servicio;
-  mensaje:  string;
-  fecha:    string;
+  mensaje: string;
+  fecha: string;
 }
 
 interface ApiResponse<T> {
-  ok:     boolean;
-  data:   T;
+  ok: boolean;
+  data: T;
   error?: string;
 }
 

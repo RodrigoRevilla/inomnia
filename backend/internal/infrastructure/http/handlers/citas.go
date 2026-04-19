@@ -4,10 +4,11 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"github.com/go-chi/chi/v5"
 	"inomnia-backend/internal/application/commands"
 	"inomnia-backend/internal/application/queries"
 	"inomnia-backend/internal/domain/citas"
+
+	"github.com/go-chi/chi/v5"
 )
 
 type CitasHandler struct {
@@ -18,10 +19,10 @@ type CitasHandler struct {
 }
 
 func NewCitasHandler(
-	agendar       *commands.AgendarCitaHandler,
+	agendar *commands.AgendarCitaHandler,
 	cambiarEstado *commands.CambiarEstadoHandler,
-	listar        *queries.ListarCitasHandler,
-	obtener       *queries.ObtenerCitaHandler,
+	listar *queries.ListarCitasHandler,
+	obtener *queries.ObtenerCitaHandler,
 ) *CitasHandler {
 	return &CitasHandler{agendar, cambiarEstado, listar, obtener}
 }
@@ -40,12 +41,13 @@ func respondErr(w http.ResponseWriter, status int, msg string) {
 
 func (h *CitasHandler) Agendar(w http.ResponseWriter, r *http.Request) {
 	var req struct {
-		Nombre   string `json:"nombre"`
-		Email    string `json:"email"`
-		Telefono string `json:"telefono"`
-		Servicio string `json:"servicio"`
-		Mensaje  string `json:"mensaje"`
-		Fecha    string `json:"fecha"`
+		Nombre    string `json:"nombre"`
+		Email     string `json:"email"`
+		Telefono  string `json:"telefono"`
+		Servicio  string `json:"servicio"`
+		Modalidad string `json:"modalidad"`
+		Mensaje   string `json:"mensaje"`
+		Fecha     string `json:"fecha"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		respondErr(w, http.StatusBadRequest, "cuerpo inválido")
@@ -53,12 +55,13 @@ func (h *CitasHandler) Agendar(w http.ResponseWriter, r *http.Request) {
 	}
 
 	result, err := h.agendar.Handle(commands.AgendarCitaCmd{
-		Nombre:   req.Nombre,
-		Email:    req.Email,
-		Telefono: req.Telefono,
-		Servicio: citas.Servicio(req.Servicio),
-		Mensaje:  req.Mensaje,
-		Fecha:    req.Fecha,
+		Nombre:    req.Nombre,
+		Email:     req.Email,
+		Telefono:  req.Telefono,
+		Servicio:  citas.Servicio(req.Servicio),
+		Modalidad: citas.Modalidad(req.Modalidad),
+		Mensaje:   req.Mensaje,
+		Fecha:     req.Fecha,
 	})
 	if err != nil {
 		respondErr(w, http.StatusBadRequest, err.Error())
